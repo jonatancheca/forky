@@ -52,7 +52,7 @@ describe('BrowserCamera', () => {
       .toThrow('La càmera encara no està preparada')
   })
 
-  it('returns the comic-filtered JPEG', () => {
+  it('returns the naturally enhanced JPEG', () => {
     const pixels = new Uint8ClampedArray([
       200, 50, 50, 255,
       250, 250, 250, 255,
@@ -68,7 +68,7 @@ describe('BrowserCamera', () => {
       getContext: vi.fn().mockReturnValue(context),
       toDataURL: vi.fn()
         .mockReturnValueOnce('data:image/jpeg;base64,original')
-        .mockReturnValueOnce('data:image/jpeg;base64,comic'),
+        .mockReturnValueOnce('data:image/jpeg;base64,enhanced'),
     } as unknown as HTMLCanvasElement
     const video = document.createElement('video')
     Object.defineProperties(video, {
@@ -78,12 +78,12 @@ describe('BrowserCamera', () => {
 
     const result = new BrowserCamera({} as MediaDevices, () => canvas).capture(video)
 
-    expect(result).toBe('data:image/jpeg;base64,comic')
+    expect(result).toBe('data:image/jpeg;base64,enhanced')
     expect(context.putImageData).toHaveBeenCalledOnce()
-    expect([...pixels.slice(0, 3)]).toEqual([18, 25, 38])
+    expect([...pixels.slice(0, 3)]).toEqual([217, 45, 45])
   })
 
-  it('returns the original JPEG when comic processing fails', () => {
+  it('returns the original JPEG when natural processing fails', () => {
     const context = {
       drawImage: vi.fn(),
       getImageData: vi.fn(() => { throw new DOMException('Tainted') }),

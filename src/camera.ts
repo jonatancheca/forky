@@ -1,4 +1,4 @@
-import { applyComicFilter } from './comicFilter'
+import { applyNaturalPhotoFilter } from './naturalPhotoFilter'
 
 export interface CameraLike {
   readonly hasMultipleCameras: boolean
@@ -75,7 +75,7 @@ export class BrowserCamera implements CameraLike {
 
     try {
       const imageData = context.getImageData(0, 0, canvas.width, canvas.height)
-      applyComicFilter(imageData.data, imageData.width, imageData.height)
+      applyNaturalPhotoFilter(imageData.data)
       context.putImageData(imageData, 0, 0)
       return canvas.toDataURL('image/jpeg', 0.9)
     } catch {

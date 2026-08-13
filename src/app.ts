@@ -129,7 +129,7 @@ export class MousersApp {
         <div class="content-card">
           <p class="eyebrow">Foto preparada</p>
           <h1>Què serà?</h1>
-          <img class="captured-photo" src="${this.capturedPhoto}" alt="Foto capturada amb filtre de còmic" />
+          <img class="captured-photo" src="${this.capturedPhoto}" alt="Foto capturada amb millora natural" />
           <button class="primary-button" data-action="detect">Detectar</button>
         </div>
       </main>
