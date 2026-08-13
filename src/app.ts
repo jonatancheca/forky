@@ -5,6 +5,7 @@ import { BrowserCamera, type CameraLike } from './camera'
 import { CountdownTimer, type CountdownTimerLike } from './countdownTimer'
 import { detectOutcome, randomCountdown, type DetectionResult, type GameState, type RandomSource } from './gameLogic'
 import { createCountdownVisual, type CountdownVisual } from './threeCountdown'
+import { createRunnerGame, type RunnerGame, type RunnerGameFactory } from './threeRunner'
 
 interface AppDependencies {
   random: RandomSource
@@ -12,6 +13,7 @@ interface AppDependencies {
   timer: CountdownTimerLike
   alarm: AlarmLike
   makeVisual: (host: HTMLElement) => CountdownVisual
+  makeRunner: RunnerGameFactory
 }
 
 const defaultDependencies = (): AppDependencies => ({
@@ -20,6 +22,7 @@ const defaultDependencies = (): AppDependencies => ({
   timer: new CountdownTimer(),
   alarm: new WebAudioAlarm(),
   makeVisual: createCountdownVisual,
+  makeRunner: createRunnerGame,
 })
 
 export class MousersApp {
@@ -29,6 +32,7 @@ export class MousersApp {
   private detectionPercentage: number | null = null
   private cameraError = ''
   private visual: CountdownVisual | null = null
+  private runner: RunnerGame | null = null
   private readonly dependencies: AppDependencies
 
   constructor(
@@ -67,6 +71,9 @@ export class MousersApp {
       case 'finished':
         this.renderCountdown()
         break
+      case 'runner':
+        this.renderRunner()
+        break
     }
   }
 
@@ -81,11 +88,42 @@ export class MousersApp {
           <p class="intro">Enfoca una forquilla, fes una foto i descobreix què apareix.</p>
           <button class="primary-button hero-button" data-action="open-camera">Fes una foto a una forquilla</button>
           <p class="camera-note">Necessitarem permís per utilitzar la càmera.</p>
+          <button class="secondary-button runner-menu-button" data-action="open-runner">Juga a Forquilla Runner</button>
         </section>
       </main>
     `
 
     this.button('open-camera').addEventListener('click', () => void this.openCamera())
+    this.button('open-runner').addEventListener('click', () => {
+      this.state = 'runner'
+      this.render()
+    })
+  }
+
+  private renderRunner(): void {
+    this.root.innerHTML = `
+      <main class="runner-screen">
+        <div class="runner-host" data-runner-host></div>
+      </main>
+    `
+
+    const host = this.root.querySelector<HTMLElement>('[data-runner-host]')
+    if (!host) return
+
+    try {
+      this.runner = this.dependencies.makeRunner(host, { onExit: () => this.reset() })
+    } catch {
+      this.root.innerHTML = `
+        <main class="screen runner-error-screen">
+          <section class="error-card" role="alert">
+            <strong>No podem iniciar el joc 3D</strong>
+            <p>Comprova que el navegador permet WebGL.</p>
+            <button class="primary-button" data-action="runner-error-back">Torna al menú</button>
+          </section>
+        </main>
+      `
+      this.button('runner-error-back').addEventListener('click', () => this.reset())
+    }
   }
 
   private renderCamera(): void {
@@ -297,6 +335,8 @@ export class MousersApp {
     this.dependencies.alarm.stop()
     this.visual?.dispose()
     this.visual = null
+    this.runner?.dispose()
+    this.runner = null
   }
 
   private button(action: string): HTMLButtonElement {

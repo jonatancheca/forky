@@ -1,5 +1,6 @@
 import './style.css'
 import { MousersApp } from './app'
+import { registerPwa } from './pwa'
 
 const root = document.querySelector<HTMLElement>('#app')
 
@@ -8,3 +9,4 @@ if (!root) {
 }
 
 new MousersApp(root).mount()
+registerPwa()

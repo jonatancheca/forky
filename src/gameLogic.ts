@@ -5,6 +5,7 @@ export type GameState =
   | 'result'
   | 'countdown'
   | 'finished'
+  | 'runner'
 
 export type DetectionResult = 'fork' | 'mouser'
 

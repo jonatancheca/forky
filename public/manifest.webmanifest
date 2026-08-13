@@ -1,0 +1,20 @@
+{
+  "name": "Forquilla o Mouser",
+  "short_name": "Mousers",
+  "description": "Fes una foto o juga a Forquilla Runner recollint cupcakes.",
+  "lang": "ca",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#17213a",
+  "theme_color": "#19c8c5",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

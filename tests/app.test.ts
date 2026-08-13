@@ -3,6 +3,7 @@ import type { AlarmLike } from '../src/alarm'
 import type { CameraLike } from '../src/camera'
 import type { CountdownTimerLike } from '../src/countdownTimer'
 import type { CountdownVisual } from '../src/threeCountdown'
+import type { RunnerGame, RunnerGameOptions } from '../src/threeRunner'
 import { MousersApp } from '../src/app'
 
 function click(root: HTMLElement, action: string): void {
@@ -34,6 +35,10 @@ function makeHarness(randomValues: number[]) {
     setNumber: vi.fn(),
     dispose: vi.fn(),
   }
+  const runner: RunnerGame = {
+    dispose: vi.fn(),
+  }
+  const makeRunner = vi.fn((_host: HTMLElement, _options: RunnerGameOptions) => runner)
   const random = vi.fn(() => randomValues.shift() ?? 0)
   const app = new MousersApp(root, {
     random,
@@ -41,9 +46,10 @@ function makeHarness(randomValues: number[]) {
     alarm,
     timer,
     makeVisual: () => visual,
+    makeRunner,
   })
   app.mount()
-  return { root, app, camera, alarm, timer, visual }
+  return { root, app, camera, alarm, timer, visual, runner, makeRunner }
 }
 
 async function reachDetection(root: HTMLElement): Promise<void> {
@@ -54,6 +60,21 @@ async function reachDetection(root: HTMLElement): Promise<void> {
 }
 
 describe('MousersApp', () => {
+  it('opens the runner from the final menu button and disposes it on exit', () => {
+    const { root, makeRunner, runner } = makeHarness([])
+    const menuButtons = [...root.querySelectorAll<HTMLButtonElement>('button')]
+    expect(menuButtons.at(-1)?.dataset.action).toBe('open-runner')
+
+    click(root, 'open-runner')
+    expect(root.getAttribute('data-state')).toBe('runner')
+    expect(makeRunner).toHaveBeenCalledOnce()
+
+    const options = vi.mocked(makeRunner).mock.calls[0][1]
+    options.onExit()
+    expect(runner.dispose).toHaveBeenCalledOnce()
+    expect(root.textContent).toContain('Juga a Forquilla Runner')
+  })
+
   it('runs the fork path and closes back to menu', async () => {
     const { root, camera } = makeHarness([0.59])
     await reachDetection(root)

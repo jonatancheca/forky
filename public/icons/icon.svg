@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Cupcake de Mousers">
+  <rect width="512" height="512" rx="112" fill="#19c8c5"/>
+  <circle cx="256" cy="245" r="180" fill="#fffbe5"/>
+  <path d="M152 279h208l-25 145H177z" fill="#72c7ea" stroke="#17213a" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M179 291l17 119M225 291l7 126M287 291l-7 126M333 291l-17 119" fill="none" stroke="#318fc2" stroke-width="12" stroke-linecap="round"/>
+  <path d="M151 284c-22-32-2-73 35-76-5-43 46-68 78-39 24-36 84-20 86 25 43 2 55 61 19 86-31 22-187 27-218 4z" fill="#ff8fb1" stroke="#17213a" stroke-width="18" stroke-linejoin="round"/>
+  <circle cx="269" cy="132" r="34" fill="#e52950" stroke="#17213a" stroke-width="16"/>
+  <path d="M269 102c1-27 20-45 47-51" fill="none" stroke="#17213a" stroke-width="15" stroke-linecap="round"/>
+</svg>
