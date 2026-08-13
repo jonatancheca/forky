@@ -3,7 +3,7 @@ import mouserImage from './assets/mouser.png'
 import { WebAudioAlarm, type AlarmLike } from './alarm'
 import { BrowserCamera, type CameraLike } from './camera'
 import { CountdownTimer, type CountdownTimerLike } from './countdownTimer'
-import { detectResult, randomCountdown, type DetectionResult, type GameState, type RandomSource } from './gameLogic'
+import { detectOutcome, randomCountdown, type DetectionResult, type GameState, type RandomSource } from './gameLogic'
 import { createCountdownVisual, type CountdownVisual } from './threeCountdown'
 
 interface AppDependencies {
@@ -26,6 +26,7 @@ export class MousersApp {
   private state: GameState = 'menu'
   private capturedPhoto = ''
   private result: DetectionResult | null = null
+  private detectionPercentage: number | null = null
   private cameraError = ''
   private visual: CountdownVisual | null = null
   private readonly dependencies: AppDependencies
@@ -136,7 +137,9 @@ export class MousersApp {
     `
 
     this.button('detect').addEventListener('click', () => {
-      this.result = detectResult(this.dependencies.random)
+      const outcome = detectOutcome(this.dependencies.random)
+      this.result = outcome.result
+      this.detectionPercentage = outcome.percentage
       this.state = 'result'
       this.render()
     })
@@ -154,6 +157,7 @@ export class MousersApp {
           <p class="eyebrow">Resultat</p>
           <h1 id="result-title">${title}</h1>
           <p class="result-detail">${detail}</p>
+          <p class="result-percentage">Valor aleatori: ${this.detectionPercentage}%</p>
           <img class="result-image" src="${image}" alt="${isFork ? 'Dibuix d\'una forquilla' : 'Dibuix d\'una Mouser'}" />
           <button class="primary-button" data-action="${isFork ? 'close' : 'timer'}">
             ${isFork ? 'Tanca' : 'Temporitzador'}
@@ -254,6 +258,9 @@ export class MousersApp {
     if (!host || !live) return
 
     this.visual = this.dependencies.makeVisual(host)
+    this.root.querySelector<HTMLElement>('.countdown-screen')?.addEventListener('click', () => {
+      if (this.state === 'countdown') this.dependencies.timer.skip()
+    })
     this.dependencies.timer.start(
       duration,
       (remaining) => {
@@ -278,6 +285,7 @@ export class MousersApp {
     this.cleanup()
     this.state = 'menu'
     this.result = null
+    this.detectionPercentage = null
     this.capturedPhoto = ''
     this.cameraError = ''
     this.render()

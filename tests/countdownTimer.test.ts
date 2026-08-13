@@ -23,4 +23,18 @@ describe('CountdownTimer', () => {
     expect(ticks).toEqual([10, 5, 0])
     expect(finish).toHaveBeenCalledOnce()
   })
+
+  it('skips one displayed number per call and can finish early', () => {
+    vi.useFakeTimers()
+    const ticks: number[] = []
+    const finish = vi.fn()
+    const timer = new CountdownTimer(() => 1_000)
+
+    timer.start(2, (value) => ticks.push(value), finish)
+    timer.skip()
+    timer.skip()
+
+    expect(ticks).toEqual([2, 1, 0])
+    expect(finish).toHaveBeenCalledOnce()
+  })
 })

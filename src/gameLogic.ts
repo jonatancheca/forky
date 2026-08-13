@@ -10,8 +10,22 @@ export type DetectionResult = 'fork' | 'mouser'
 
 export type RandomSource = () => number
 
+export interface DetectionOutcome {
+  result: DetectionResult
+  percentage: number
+}
+
+export function detectOutcome(random: RandomSource = Math.random): DetectionOutcome {
+  const value = random()
+
+  return {
+    result: value < 0.6 ? 'fork' : 'mouser',
+    percentage: Math.floor(value * 100),
+  }
+}
+
 export function detectResult(random: RandomSource = Math.random): DetectionResult {
-  return random() < 0.6 ? 'fork' : 'mouser'
+  return detectOutcome(random).result
 }
 
 export function randomCountdown(random: RandomSource = Math.random): number {

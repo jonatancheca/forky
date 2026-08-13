@@ -27,6 +27,7 @@ function makeHarness(randomValues: number[]) {
   }
   const timer: CountdownTimerLike = {
     start: vi.fn(),
+    skip: vi.fn(),
     stop: vi.fn(),
   }
   const visual: CountdownVisual = {
@@ -58,6 +59,7 @@ describe('MousersApp', () => {
     await reachDetection(root)
 
     expect(root.textContent).toContain('És una forquilla!')
+    expect(root.textContent).toContain('Valor aleatori: 59%')
     expect(root.querySelector('img')?.alt).toBe("Dibuix d'una forquilla")
     click(root, 'close')
     expect(root.textContent).toContain('Fes una foto a una forquilla')
@@ -68,9 +70,12 @@ describe('MousersApp', () => {
     const { root, timer, alarm, visual } = makeHarness([0.6, 0])
     await reachDetection(root)
     expect(root.textContent).toContain('És una Mouser!')
+    expect(root.textContent).toContain('Valor aleatori: 60%')
 
     click(root, 'timer')
     expect(timer.start).toHaveBeenCalledWith(10, expect.any(Function), expect.any(Function))
+    root.querySelector<HTMLElement>('.countdown-screen')!.click()
+    expect(timer.skip).toHaveBeenCalledOnce()
     const [, onTick, onFinish] = vi.mocked(timer.start).mock.calls[0]
     onTick(10)
     expect(visual.setNumber).toHaveBeenCalledWith(10)

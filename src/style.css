@@ -335,6 +335,13 @@ h1 {
   color: #5c6478;
 }
 
+.result-percentage {
+  color: #737b8d;
+  font-size: .78rem;
+  letter-spacing: .04em;
+  opacity: .78;
+}
+
 .countdown-screen {
   place-items: center;
   background: #17213a;
