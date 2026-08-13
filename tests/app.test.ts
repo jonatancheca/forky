@@ -21,6 +21,7 @@ function makeHarness(randomValues: number[]) {
   }
   const alarm: AlarmLike = {
     prime: vi.fn().mockResolvedValue(undefined),
+    beep: vi.fn(),
     play: vi.fn(),
     stop: vi.fn(),
   }
@@ -56,33 +57,35 @@ describe('MousersApp', () => {
     const { root, camera } = makeHarness([0.59])
     await reachDetection(root)
 
-    expect(root.textContent).toContain('¡Es un tenedor!')
-    expect(root.querySelector('img')?.alt).toBe('Tenedor de dibujo')
+    expect(root.textContent).toContain('És una forquilla!')
+    expect(root.querySelector('img')?.alt).toBe("Dibuix d'una forquilla")
     click(root, 'close')
-    expect(root.textContent).toContain('Hacer foto a tenedor')
+    expect(root.textContent).toContain('Fes una foto a una forquilla')
     expect(camera.stop).toHaveBeenCalled()
   })
 
   it('runs the Mouser countdown, alarm and cleanup path', async () => {
     const { root, timer, alarm, visual } = makeHarness([0.6, 0])
     await reachDetection(root)
-    expect(root.textContent).toContain('¡Es una Mouser!')
+    expect(root.textContent).toContain('És una Mouser!')
 
     click(root, 'timer')
     expect(timer.start).toHaveBeenCalledWith(10, expect.any(Function), expect.any(Function))
     const [, onTick, onFinish] = vi.mocked(timer.start).mock.calls[0]
     onTick(10)
     expect(visual.setNumber).toHaveBeenCalledWith(10)
+    expect(alarm.beep).toHaveBeenCalledOnce()
 
     onTick(0)
+    expect(alarm.beep).toHaveBeenCalledOnce()
     onFinish()
     expect(alarm.play).toHaveBeenCalledOnce()
-    expect(root.textContent).toContain('¡Tiempo!')
+    expect(root.textContent).toContain("S'ha acabat el temps!")
 
     click(root, 'close')
     expect(visual.dispose).toHaveBeenCalledOnce()
     expect(alarm.stop).toHaveBeenCalled()
-    expect(root.textContent).toContain('Hacer foto a tenedor')
+    expect(root.textContent).toContain('Fes una foto a una forquilla')
   })
 
   it('shows a clear camera permission error', async () => {
@@ -94,7 +97,7 @@ describe('MousersApp', () => {
     await Promise.resolve()
 
     expect(root.getAttribute('data-state')).toBe('camera')
-    expect(root.textContent).toContain('Permiso denegado')
-    expect(root.textContent).toContain('Volver al menú')
+    expect(root.textContent).toContain('Permís denegat')
+    expect(root.textContent).toContain('Torna al menú')
   })
 })

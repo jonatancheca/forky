@@ -1,3 +1,5 @@
+import { applyComicFilter } from './comicFilter'
+
 export interface CameraLike {
   readonly hasMultipleCameras: boolean
   start(video: HTMLVideoElement): Promise<void>
@@ -13,7 +15,10 @@ export class BrowserCamera implements CameraLike {
   private deviceIds: string[] = []
   private activeDeviceIndex = 0
 
-  constructor(private readonly mediaDevices: CameraMediaDevices = navigator.mediaDevices) {}
+  constructor(
+    private readonly mediaDevices: CameraMediaDevices = navigator.mediaDevices,
+    private readonly makeCanvas: () => HTMLCanvasElement = () => document.createElement('canvas'),
+  ) {}
 
   get hasMultipleCameras(): boolean {
     return this.deviceIds.length > 1
@@ -21,7 +26,7 @@ export class BrowserCamera implements CameraLike {
 
   async start(video: HTMLVideoElement): Promise<void> {
     if (!this.mediaDevices?.getUserMedia) {
-      throw new Error('Este navegador no permite usar la cámara.')
+      throw new Error('Aquest navegador no permet utilitzar la càmera.')
     }
 
     await this.open(video, {
@@ -53,20 +58,29 @@ export class BrowserCamera implements CameraLike {
 
   capture(video: HTMLVideoElement): string {
     if (!video.videoWidth || !video.videoHeight) {
-      throw new Error('La cámara todavía no está lista. Prueba otra vez.')
+      throw new Error('La càmera encara no està preparada. Torna-ho a provar.')
     }
 
-    const canvas = document.createElement('canvas')
+    const canvas = this.makeCanvas()
     canvas.width = video.videoWidth
     canvas.height = video.videoHeight
     const context = canvas.getContext('2d')
 
     if (!context) {
-      throw new Error('No se ha podido preparar la foto.')
+      throw new Error("No s'ha pogut preparar la foto.")
     }
 
     context.drawImage(video, 0, 0, canvas.width, canvas.height)
-    return canvas.toDataURL('image/jpeg', 0.9)
+    const originalPhoto = canvas.toDataURL('image/jpeg', 0.9)
+
+    try {
+      const imageData = context.getImageData(0, 0, canvas.width, canvas.height)
+      applyComicFilter(imageData.data, imageData.width, imageData.height)
+      context.putImageData(imageData, 0, 0)
+      return canvas.toDataURL('image/jpeg', 0.9)
+    } catch {
+      return originalPhoto
+    }
   }
 
   stop(): void {

@@ -75,11 +75,11 @@ export class MousersApp {
         <div class="confetti confetti-one" aria-hidden="true"></div>
         <div class="confetti confetti-two" aria-hidden="true"></div>
         <section class="menu-card" aria-labelledby="game-title">
-          <p class="eyebrow">Juego sorpresa</p>
-          <h1 id="game-title">¿Tenedor<br><span>o Mouser?</span></h1>
-          <p class="intro">Enfoca un tenedor, haz la foto y descubre qué aparece.</p>
-          <button class="primary-button hero-button" data-action="open-camera">Hacer foto a tenedor</button>
-          <p class="camera-note">Necesitaremos permiso para usar la cámara.</p>
+          <p class="eyebrow">Joc sorpresa</p>
+          <h1 id="game-title">Forquilla<br><span>o Mouser?</span></h1>
+          <p class="intro">Enfoca una forquilla, fes una foto i descobreix què apareix.</p>
+          <button class="primary-button hero-button" data-action="open-camera">Fes una foto a una forquilla</button>
+          <p class="camera-note">Necessitarem permís per utilitzar la càmera.</p>
         </section>
       </main>
     `
@@ -91,23 +91,23 @@ export class MousersApp {
     this.root.innerHTML = `
       <main class="screen camera-screen">
         <header class="top-bar">
-          <button class="text-button" data-action="back">Volver</button>
-          <h1>Encuadra el tenedor</h1>
+          <button class="text-button" data-action="back">Torna</button>
+          <h1>Enquadra la forquilla</h1>
           <span class="top-spacer" aria-hidden="true"></span>
         </header>
         ${this.cameraError
           ? `<section class="error-card" role="alert">
-              <strong>No podemos abrir la cámara</strong>
+              <strong>No podem obrir la càmera</strong>
               <p>${this.escapeHtml(this.cameraError)}</p>
-              <button class="primary-button" data-action="error-back">Volver al menú</button>
+              <button class="primary-button" data-action="error-back">Torna al menú</button>
             </section>`
-          : `<section class="camera-view" aria-label="Vista de cámara">
+          : `<section class="camera-view" aria-label="Vista de la càmera">
               <video autoplay muted playsinline></video>
               <div class="camera-guide" aria-hidden="true"><span></span></div>
             </section>
             <div class="camera-actions">
-              <button class="secondary-button switch-camera" data-action="switch" hidden>Cambiar cámara</button>
-              <button class="shutter-button" data-action="capture" aria-label="Hacer foto"><span></span></button>
+              <button class="secondary-button switch-camera" data-action="switch" hidden>Canvia de càmera</button>
+              <button class="shutter-button" data-action="capture" aria-label="Fes una foto"><span></span></button>
             </div>`}
       </main>
     `
@@ -128,8 +128,8 @@ export class MousersApp {
       <main class="screen photo-screen">
         <div class="content-card">
           <p class="eyebrow">Foto preparada</p>
-          <h1>¿Qué será?</h1>
-          <img class="captured-photo" src="${this.capturedPhoto}" alt="Foto capturada" />
+          <h1>Què serà?</h1>
+          <img class="captured-photo" src="${this.capturedPhoto}" alt="Foto capturada amb filtre de còmic" />
           <button class="primary-button" data-action="detect">Detectar</button>
         </div>
       </main>
@@ -145,18 +145,18 @@ export class MousersApp {
   private renderResult(): void {
     const isFork = this.result === 'fork'
     const image = isFork ? forkImage : mouserImage
-    const title = isFork ? '¡Es un tenedor!' : '¡Es una Mouser!'
-    const detail = isFork ? 'Esta vez has tenido suerte.' : '¡Cuidado! Activa la cuenta atrás.'
+    const title = isFork ? 'És una forquilla!' : 'És una Mouser!'
+    const detail = isFork ? 'Aquesta vegada has tingut sort.' : 'Ves amb compte! Activa el compte enrere.'
 
     this.root.innerHTML = `
       <main class="screen result-screen ${isFork ? 'fork-result' : 'mouser-result'}">
         <section class="result-card" aria-labelledby="result-title">
-          <p class="eyebrow">Resultado</p>
+          <p class="eyebrow">Resultat</p>
           <h1 id="result-title">${title}</h1>
           <p class="result-detail">${detail}</p>
-          <img class="result-image" src="${image}" alt="${isFork ? 'Tenedor de dibujo' : 'Mouser de dibujo'}" />
+          <img class="result-image" src="${image}" alt="${isFork ? 'Dibuix d\'una forquilla' : 'Dibuix d\'una Mouser'}" />
           <button class="primary-button" data-action="${isFork ? 'close' : 'timer'}">
-            ${isFork ? 'Cerrar' : 'Temporizador'}
+            ${isFork ? 'Tanca' : 'Temporitzador'}
           </button>
         </section>
       </main>
@@ -173,14 +173,14 @@ export class MousersApp {
       <main class="screen countdown-screen">
         <section class="countdown-content" aria-labelledby="countdown-title">
           <p class="eyebrow">Mouser detectada</p>
-          <h1 id="countdown-title">¡Corre!</h1>
-          <img class="result-image countdown-image" src="${mouserImage}" alt="Mouser de dibujo" />
+          <h1 id="countdown-title">Corre!</h1>
+          <img class="result-image countdown-image" src="${mouserImage}" alt="Dibuix d'una Mouser" />
         </section>
         <div class="countdown-overlay" data-countdown-host></div>
         <p class="sr-only" aria-live="assertive" data-live-countdown></p>
         <div class="finish-panel" data-finish-panel hidden>
-          <strong>¡Tiempo!</strong>
-          <button class="primary-button" data-action="close">Cerrar</button>
+          <strong>S'ha acabat el temps!</strong>
+          <button class="primary-button" data-action="close">Tanca</button>
         </div>
       </main>
     `
@@ -258,7 +258,8 @@ export class MousersApp {
       duration,
       (remaining) => {
         this.visual?.setNumber(remaining)
-        live.textContent = remaining === 0 ? 'Cero' : `${remaining} segundos`
+        live.textContent = remaining === 0 ? 'Zero' : `${remaining} segons`
+        if (remaining > 0) this.dependencies.alarm.beep()
       },
       () => this.finishCountdown(),
     )
@@ -292,15 +293,15 @@ export class MousersApp {
 
   private button(action: string): HTMLButtonElement {
     const button = this.root.querySelector<HTMLButtonElement>(`[data-action="${action}"]`)
-    if (!button) throw new Error(`No se encontró la acción ${action}.`)
+    if (!button) throw new Error(`No s'ha trobat l'acció ${action}.`)
     return button
   }
 
   private cameraErrorMessage(error: unknown): string {
     if (error instanceof DOMException && error.name === 'NotAllowedError') {
-      return 'Permiso denegado. Activa la cámara en los ajustes del navegador.'
+      return 'Permís denegat. Activa la càmera a la configuració del navegador.'
     }
-    return error instanceof Error ? error.message : 'Ha ocurrido un error con la cámara.'
+    return error instanceof Error ? error.message : "S'ha produït un error amb la càmera."
   }
 
   private escapeHtml(value: string): string {

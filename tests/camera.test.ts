@@ -49,6 +49,61 @@ describe('BrowserCamera', () => {
   it('rejects capture until video dimensions are ready', () => {
     const camera = new BrowserCamera({} as MediaDevices)
     expect(() => camera.capture(document.createElement('video')))
-      .toThrow('La cámara todavía no está lista')
+      .toThrow('La càmera encara no està preparada')
+  })
+
+  it('returns the comic-filtered JPEG', () => {
+    const pixels = new Uint8ClampedArray([
+      200, 50, 50, 255,
+      250, 250, 250, 255,
+    ])
+    const context = {
+      drawImage: vi.fn(),
+      getImageData: vi.fn().mockReturnValue({ data: pixels, width: 2, height: 1 }),
+      putImageData: vi.fn(),
+    }
+    const canvas = {
+      width: 0,
+      height: 0,
+      getContext: vi.fn().mockReturnValue(context),
+      toDataURL: vi.fn()
+        .mockReturnValueOnce('data:image/jpeg;base64,original')
+        .mockReturnValueOnce('data:image/jpeg;base64,comic'),
+    } as unknown as HTMLCanvasElement
+    const video = document.createElement('video')
+    Object.defineProperties(video, {
+      videoWidth: { value: 2 },
+      videoHeight: { value: 1 },
+    })
+
+    const result = new BrowserCamera({} as MediaDevices, () => canvas).capture(video)
+
+    expect(result).toBe('data:image/jpeg;base64,comic')
+    expect(context.putImageData).toHaveBeenCalledOnce()
+    expect([...pixels.slice(0, 3)]).toEqual([18, 25, 38])
+  })
+
+  it('returns the original JPEG when comic processing fails', () => {
+    const context = {
+      drawImage: vi.fn(),
+      getImageData: vi.fn(() => { throw new DOMException('Tainted') }),
+      putImageData: vi.fn(),
+    }
+    const canvas = {
+      width: 0,
+      height: 0,
+      getContext: vi.fn().mockReturnValue(context),
+      toDataURL: vi.fn().mockReturnValue('data:image/jpeg;base64,original'),
+    } as unknown as HTMLCanvasElement
+    const video = document.createElement('video')
+    Object.defineProperties(video, {
+      videoWidth: { value: 2 },
+      videoHeight: { value: 1 },
+    })
+
+    const result = new BrowserCamera({} as MediaDevices, () => canvas).capture(video)
+
+    expect(result).toBe('data:image/jpeg;base64,original')
+    expect(context.putImageData).not.toHaveBeenCalled()
   })
 })
