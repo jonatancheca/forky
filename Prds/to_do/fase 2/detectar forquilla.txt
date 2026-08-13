@@ -1,0 +1,2 @@
+si haces una foto a algo que no es un tenedor entonces dar un error: No es detecta res
+si es chrome y tiene LLM activo usarlo, sino entonces usar un LLM remoto configurable, token opcional, usaré LMStudio, pon un botón para listar los modelos y poder seleccionar uno
