@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mousers-offline-v1'
+const CACHE_NAME = 'forky-offline-v1'
 
 function scopedUrl(path = '') {
   return new URL(path, self.registration.scope).toString()

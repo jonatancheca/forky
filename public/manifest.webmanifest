@@ -1,7 +1,7 @@
 {
-  "name": "Forquilla o Mouser",
-  "short_name": "Mousers",
-  "description": "Fes una foto o juga a Forquilla Runner recollint cupcakes.",
+  "name": "Forky",
+  "short_name": "Forky",
+  "description": "Forky: fes una foto o juga a Forquilla Runner recollint cupcakes.",
   "lang": "ca",
   "start_url": "/",
   "scope": "/",

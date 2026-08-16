@@ -25,7 +25,7 @@ const defaultDependencies = (): AppDependencies => ({
   makeRunner: createRunnerGame,
 })
 
-export class MousersApp {
+export class ForkyApp {
   private state: GameState = 'menu'
   private capturedPhoto = ''
   private result: DetectionResult | null = null

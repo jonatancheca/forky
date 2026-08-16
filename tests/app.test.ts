@@ -4,7 +4,7 @@ import type { CameraLike } from '../src/camera'
 import type { CountdownTimerLike } from '../src/countdownTimer'
 import type { CountdownVisual } from '../src/threeCountdown'
 import type { RunnerGame, RunnerGameOptions } from '../src/threeRunner'
-import { MousersApp } from '../src/app'
+import { ForkyApp } from '../src/app'
 
 function click(root: HTMLElement, action: string): void {
   root.querySelector<HTMLButtonElement>(`[data-action="${action}"]`)!.click()
@@ -40,7 +40,7 @@ function makeHarness(randomValues: number[]) {
   }
   const makeRunner = vi.fn((_host: HTMLElement, _options: RunnerGameOptions) => runner)
   const random = vi.fn(() => randomValues.shift() ?? 0)
-  const app = new MousersApp(root, {
+  const app = new ForkyApp(root, {
     random,
     camera,
     alarm,
@@ -59,7 +59,7 @@ async function reachDetection(root: HTMLElement): Promise<void> {
   click(root, 'detect')
 }
 
-describe('MousersApp', () => {
+describe('ForkyApp', () => {
   it('opens the runner from the final menu button and disposes it on exit', () => {
     const { root, makeRunner, runner } = makeHarness([])
     const menuButtons = [...root.querySelectorAll<HTMLButtonElement>('button')]

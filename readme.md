@@ -1,4 +1,4 @@
-# Tenedor o Mouser
+# Forky
 
 Juego web móvil: haz una foto y descubre si aparece un tenedor o una Mouser. Incluye un Infinite Runner vertical en Three.js.
 
